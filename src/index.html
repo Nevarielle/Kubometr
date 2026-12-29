@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-only
+     Kubometr by Nevarielle — https://github.com/Nevarielle/Kubometr. See NOTICE for the section 7(b) attribution term. -->
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; worker-src blob:; connect-src 'self'">
+<title>Кубометр</title>
+<link rel="icon" href="data:,">
+<style>/*CSS*/</style>
+</head>
+<body>
+<header>
+ <button class="icon" id="toggleLibrary" title="Панель схем (Ctrl+B)" aria-controls="library"><i data-i="panel"></i></button>
+ <div id="languages" role="group" aria-label="Язык интерфейса">
+  <button type="button" lang="ru" data-lang="ru" title="Русский"><svg aria-hidden="true" viewBox="0 0 30 20"><path fill="#fff" d="M0 0h30v20H0z"/><path fill="#1646ad" d="M0 6.67h30V20H0z"/><path fill="#e0353a" d="M0 13.33h30V20H0z"/></svg>RU</button>
+  <button type="button" lang="en" data-lang="en" title="English"><svg aria-hidden="true" viewBox="0 0 60 40"><path fill="#153a81" d="M0 0h60v40H0z"/><path stroke="white" stroke-width="8" d="M0 0l60 40M0 40 60 0"/><path stroke="#cf203e" stroke-width="3.3" d="M0 0l60 40M0 40 60 0"/><path stroke="white" stroke-width="13" d="M30 0v40M0 20h60"/><path stroke="#cf203e" stroke-width="7" d="M30 0v40M0 20h60"/></svg>EN</button>
+ </div>
+ <div class="brand"><svg viewBox="0 0 36 36" width="35" height="35"><path fill="#ffc45d" d="M18 1 34 9.5 18 18 2 9.5Z"/><path fill="#e5952e" d="M2 12.5 16.6 20.4V35L2 27Z"/><path fill="#ffb443" d="M34 12.5 19.4 20.4v5.8L34 18.5ZM34 21.2l-14.6 7.7V35L34 27Z"/></svg>Кубометр</div>
+ <span class="divider"></span>
+ <div class="file"><span id="file"></span><span id="dirty" hidden>●</span><span id="format"></span><button id="nameCopy" class="icon" title="Задать имя копии (F2)"><i data-i="edit"></i></button></div>
+ <div class="tools">
+  <button class="icon" id="undo" title="Отменить (Ctrl+Z)" disabled><i data-i="undo"></i></button>
+  <button class="icon" id="redo" title="Повторить (Ctrl+Y)" disabled><i data-i="redo"></i></button>
+  <span class="divider"></span>
+  <button id="open"><i data-i="folder"></i>Открыть</button>
+  <button class="primary" id="save"><i data-i="download"></i>Сохранить копию</button>
+ </div>
+</header>
+<main>
+ <section id="library" aria-label="Файлы проекта">
+  <div class="row libTitle">
+   <h2>Схемы <span id="schemeCount"></span></h2>
+   <div class="tools">
+    <button class="icon active" id="showThumbs" aria-pressed="true" title="Показывать миниатюры построек"><i data-i="image"></i></button>
+    <button class="icon" id="refreshFolder" title="Обновить список файлов"><i data-i="refresh"></i></button>
+    <button class="icon" id="hideLibrary" title="Свернуть панель (Ctrl+B)"><i data-i="collapse"></i></button>
+   </div>
+  </div>
+  <div class="libFilter">
+   <button id="folder" title="Выбрать папку со схемами"><i data-i="folder"></i><span id="folderName">Выбрать папку</span><i data-i="down"></i></button>
+   <div class="search"><i data-i="search"></i><input type="search" id="schemeSearch" placeholder="Найти схему" aria-label="Поиск схем" spellcheck="false" autocomplete="off"></div>
+  </div>
+  <p id="libraryHint" hidden></p>
+  <div id="schemeTree" aria-label="Список схем"></div>
+  <div id="libraryGrip" role="separator" aria-orientation="vertical" aria-label="Ширина панели схем" title="Потяни для изменения ширины. Двойной щелчок сбрасывает ширину." tabindex="0"></div>
+ </section>
+ <section id="viewport">
+  <div class="camera floating">
+   <button id="view"><i data-i="box"></i><span id="viewName">Изометрия</span><i data-i="down"></i></button>
+   <span class="divider"></span>
+   <button class="icon" id="proj" title="Переключить проекцию (P)"><i data-i="perspective"></i></button>
+   <button class="icon active" id="grid" title="Сетка (G)"><i data-i="grid"></i></button>
+   <div id="viewMenu" class="popup" hidden>
+    <button data-view="home">Изометрия<kbd>0</kbd></button>
+    <button data-view="top">Сверху<kbd>1</kbd></button>
+    <button data-view="front">Спереди<kbd>2</kbd></button>
+    <button data-view="right">Справа<kbd>3</kbd></button>
+    <button data-view="back">Сзади<kbd>4</kbd></button>
+    <button data-view="left">Слева<kbd>5</kbd></button>
+   </div>
+  </div>
+  <div id="readout" hidden></div>
+  <div class="zoom floating">
+   <button class="icon" id="fit" title="Вписать в окно (F)"><i data-i="focus"></i></button>
+   <button class="icon" id="zoomIn" title="Приблизить"><i data-i="plus"></i></button>
+   <button class="icon" id="zoomOut" title="Отдалить"><i data-i="minus"></i></button>
+  </div>
+  <canvas id="axes" width="176" height="176"></canvas>
+  <div id="tip">
+   <span><i data-i="left"></i>Вращать</span><span><i data-i="right"></i>Сдвигать</span><span><i data-i="wheel"></i>Масштаб</span>
+  </div>
+  <div id="pointTip" hidden></div>
+  <div id="picked" class="floating" hidden>
+   <img id="pickTex" alt=""><div><strong id="pickLabel"></strong><small id="pickXYZ"></small></div>
+   <button id="pickEdit">Заменить</button><button class="icon" id="deselect" title="Снять выбор"><i data-i="close"></i></button>
+  </div>
+  <div id="toast" hidden></div>
+ </section>
+ <aside>
+  <nav id="tabs"><button data-tab="inspect" class="active"><i data-i="layers"></i>Просмотр</button><button data-tab="edit"><i data-i="edit"></i>Правка</button></nav>
+  <div class="stats"><div><label>Размер <span>X × Y × Z</span></label><strong id="dims"></strong></div><div><label>Блоков</label><strong id="total"></strong></div></div>
+  <section id="inspect">
+   <section class="layers">
+    <div class="row"><h2>Слои</h2><span id="layerLabel"></span></div>
+    <div class="segments" id="modes"><button class="active" data-mode="all">Все</button><button data-mode="below">До слоя</button><button data-mode="one">Один</button><button data-mode="range">Диапазон</button></div>
+    <div class="slider" id="lowerRow" hidden><button class="icon" data-step="-1" data-lower title="Начало ниже"><i data-i="minus"></i></button><input type="range" id="lower" min="0" value="0" aria-label="Нижний слой"><button class="icon" data-step="1" data-lower title="Начало выше"><i data-i="plus"></i></button><input type="number" min="0" id="lowNum" aria-label="Начало"></div>
+    <div class="slider"><button class="icon" data-step="-1" title="На слой ниже (↓)"><i data-i="minus"></i></button><input type="range" id="upper" min="0" value="0" aria-label="Слой"><button class="icon" data-step="1" title="На слой выше (↑)"><i data-i="plus"></i></button><input type="number" min="0" id="highNum" aria-label="Высота Y"></div>
+    <div class="row faint"><span id="visible"></span><button class="text" id="play"><i data-i="play"></i>По слоям</button></div>
+   </section>
+   <div class="matTop"><div class="row"><h2>Материалы <span id="numM"></span></h2><div class="row"><button class="text" id="reveal" hidden>Показать все</button><button class="icon" id="csv" title="Список видимых материалов в CSV"><i data-i="download"></i></button></div></div>
+    <div class="search"><i data-i="search"></i><input type="search" id="filter" placeholder="Найти блок" aria-label="Поиск материалов"></div>
+   </div>
+   <div id="materials"></div>
+  </section>
+  <section id="edit" hidden>
+   <div class="segments" id="editModes"><button data-edit="swap" class="active"><i data-i="swap"></i>Замена</button><button data-edit="cut"><i data-i="crop"></i>Обрезка</button></div>
+   <div id="swap">
+    <label for="source">Что заменить</label><select id="source"></select>
+    <p id="sourceId"></p>
+    <label for="dest">На какой блок</label>
+    <input id="dest" list="blockList" placeholder="Например, stone" spellcheck="false" autocomplete="off"><datalist id="blockList"></datalist>
+    <div class="choices"><button data-fill="air">Воздух</button><button data-fill="stone">Камень</button><button data-fill="oak_planks">Доски</button></div>
+    <label for="scope">Где заменить</label>
+    <select id="scope"><option value="all">Во всей схеме</option><option id="scopeLayer" value="slice">На видимых слоях</option><option id="scopeOne" value="point">Выбранный блок</option></select>
+    <label class="check"><input type="checkbox" id="keep" checked>Сохранить совместимые свойства</label>
+    <label class="check" id="exactRow" hidden><input type="checkbox" id="exact">Только это состояние блока</label>
+    <button id="applySwap" class="primary wide"><i data-i="swap"></i>Заменить</button>
+    <button id="delete" class="wide"><i data-i="trash"></i>Удалить выбранный блок</button>
+    <p>Выбирай блок щелчком в 3D. Можно ввести ID со свойствами, например <code>oak_log[axis=x]</code>. Воздух удаляет блоки вместе с их содержимым.</p>
+   </div>
+   <div id="cut" hidden>
+    <p>В копии останется область внутри рамки. Координаты считаются от нуля, обе границы входят в выделение.</p>
+    <div id="limits"><b></b><label>От</label><label>До</label></div>
+    <div class="row"><button id="corners"><i data-i="focus"></i>Два угла</button><button id="byLayers">Взять слои</button></div>
+    <div class="row"><button class="text" id="trim">Убрать пустые края</button><button class="text" id="uncut">Сбросить</button></div>
+    <div class="summary">Новый размер <strong id="newSize"></strong></div>
+    <button id="applyCut" class="primary wide"><i data-i="crop"></i>Обрезать по рамке</button>
+   </div>
+   <p class="backup"><i data-i="undo"></i>Правки можно отменить до открытия другого файла. Сохраняется отдельная копия.</p>
+  </section>
+ </aside>
+</main>
+<footer>
+ <div class="row"><span id="lamp"></span><span id="status">Подготовка</span><span class="divider"></span><button id="texture" title="Выбрать другой набор текстур ZIP или клиент Minecraft JAR"><i data-i="texture"></i><span id="pack">Встроенные текстуры</span></button><button id="resetPack" title="Вернуть исходные текстуры" hidden><i data-i="undo"></i>Сбросить</button></div>
+ <span id="details"></span>
+ <button id="help"><i data-i="help"></i>Справка</button>
+</footer>
+<div id="previewPopup" hidden aria-hidden="true"><img alt=""><strong></strong><small></small></div>
+<input type="file" id="filePicker" hidden accept=".litematic,.schem,.schematic">
+<input type="file" id="folderPicker" webkitdirectory multiple hidden>
+<input type="file" id="packPicker" hidden accept=".jar,.zip">
+<div class="veil" id="drop" hidden><i data-i="folder"></i>Перетащи схему сюда<small>.litematic · .schem · .schematic</small></div>
+<div class="veil" id="busy"><span class="spinner"></span><span id="task">Запуск 3D…</span></div>
+<dialog id="copyDialog" aria-labelledby="copyHeading">
+ <form id="copyForm" novalidate>
+  <div class="row"><h2 id="copyHeading">Сохранить копию</h2><button class="icon" type="button" id="closeCopy" title="Закрыть"><i data-i="close"></i></button></div>
+  <label for="copyName">Имя файла</label>
+  <div class="nameField"><input id="copyName" required autocomplete="off" spellcheck="false" aria-describedby="nameError"><span id="fileExt"></span></div>
+  <p id="nameError" role="alert" hidden></p>
+  <label for="copyFormat">Формат файла</label>
+  <select id="copyFormat"></select>
+  <p id="formatNote" role="status" hidden></p>
+  <div id="syncOptions">
+   <label class="check"><input type="checkbox" id="syncName"><span id="syncText"></span></label>
+   <small id="currentName"></small>
+  </div>
+  <p id="saveHint"></p>
+  <div class="tools"><button id="cancelCopy" type="button">Отмена</button><button id="confirmCopy" type="submit" class="primary"><i data-i="download"></i><span id="confirmText">Сохранить</span></button></div>
+ </form>
+</dialog>
+<dialog id="manual">
+ <div class="row"><h2>Как пользоваться</h2><button class="icon" id="closeHelp"><i data-i="close"></i></button></div>
+ <p>Выбери папку в панели «Схемы» слева. Поиск учитывает имена файлов и вложенных папок. Ctrl + B скрывает и открывает панель. Можно также перетащить файл в окно. Все операции выполняются на этом компьютере.</p>
+ <p>Наведи курсор на миниатюру, чтобы рассмотреть постройку крупнее. Кнопка с картинкой рядом с заголовком «Схемы» переключает список между миниатюрами и компактными строками.</p>
+ <dl><dt>ЛКМ / ПКМ</dt><dd>Вращение / перемещение камеры</dd><dt>Колесо</dt><dd>Приблизить или отдалить</dd><dt>Щелчок</dt><dd>Выбрать блок и узнать координаты</dd><dt>↑ ↓ / Shift + колесо</dt><dd>Перейти на слой выше или ниже</dd><dt>0 … 5 / F</dt><dd>Выбрать ракурс / вписать в экран</dd><dt>P / G</dt><dd>Проекция / сетка</dd><dt>Ctrl + Z / Ctrl + Y</dt><dd>Отменить / повторить</dd><dt>Ctrl + O / Ctrl + S</dt><dd>Открыть / сохранить копию</dd><dt>Esc</dt><dd>Снять выделение или выйти из выбора углов</dd></dl>
+ <p>Слои показывают высоту Y от нижнего края схемы. На одиночном слое сетка обводит границы блоков. Чтобы сохранить только видимые слои, выбери «Правка» → «Обрезка» → «Взять слои» и примени обрезку.</p>
+ <p>Нажми F2 или Ctrl + S, задай имя и выбери формат копии. Можно конвертировать .litematic в .schem и обратно. Расширение добавится автоматически. Флажок позволяет изменить и название в данных схемы. Исходный файл остаётся на месте.</p>
+ <p>Значок глаза в списке материалов скрывает блоки только на экране. Барьеры, блоки света и пустоты изначально скрыты. В CSV попадают видимые материалы.</p>
+ <p>Выбери материал в списке для массовой замены. Для модов можно указать полный ID. Убедись, что новый блок и его свойства есть в целевой версии игры. Соседние блоки, освещение и механизмы автоматически не пересчитываются.</p>
+ <p>Внизу окна можно выбрать ресурс-пак ZIP или клиент JAR. Кнопка «Сбросить» вернёт исходный набор. Отдельные модели и крупные схемы отображаются упрощённо. Сущности в 3D не показываются.</p>
+ <button id="demoBtn">Открыть пример</button>
+ <div id="legal">
+  <strong>Kubometr by Nevarielle — https://github.com/Nevarielle/Kubometr</strong>
+  <p>Свободная программа под лицензией AGPL-3.0-only, без гарантий. Исходный код и условия лицензии доступны в репозитории проекта.</p>
+  <p>Неофициальная программа для Minecraft Java Edition. Не связана с Mojang или Microsoft и не одобрена ими.</p>
+  <details><summary>Лицензия и уведомления</summary><pre>/*LICENSES*/</pre></details>
+ </div>
+</dialog>
+<dialog id="alertBox">
+ <h2 id="alertTitle"></h2><p id="alertMsg"></p>
+ <div class="tools"><button id="cancelDlg">Отмена</button><button class="primary" id="okDlg">Продолжить</button></div>
+</dialog>
+<script type="application/octet-stream" id="previewWorker">/*WORKER*/</script>
+<script type="application/octet-stream" id="clientAssets">/*CLIENT*/</script>
+<script>/*JS*/</script>
+</body></html>

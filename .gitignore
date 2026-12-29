@@ -1,0 +1,17 @@
+node_modules/
+dist/
+vendor/
+results/
+tests/fixtures/
+tests/preview.cjs
+previous-*/
+verify/
+bundle-*.py
+*.log
+.vs/
+.DS_Store
+Thumbs.db
+*.jar
+*.litematic
+*.schematic
+*.schem

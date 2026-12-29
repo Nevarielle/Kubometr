@@ -1,0 +1,27 @@
+{
+  "name": "kubometr",
+  "version": "1.5.0",
+  "license": "AGPL-3.0-only",
+  "repository": "github:Nevarielle/Kubometr",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "build": "node catalog.cjs && node build.cjs",
+    "fixtures": "node tests/fixtures.mjs",
+    "test": "node --test tests/core.mjs",
+    "test:samples": "node tests/roundtrip.mjs",
+    "test:ui": "node tests/ui.cjs",
+    "test:previews": "node tests/previews.cjs",
+    "test:languages": "node tests/showcase.mjs",
+    "test:textures": "node tests/textures.cjs"
+  },
+  "dependencies": {
+    "fflate": "0.8.2",
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "minecraft-data": "3.120.0",
+    "playwright-core": "1.66.1"
+  }
+}
